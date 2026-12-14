@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DBZ — Saiyan Arena</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d1b;color:#fff;font-family:system-ui,Arial;overscroll-behavior:none}body{display:grid;place-items:center}.wrap{width:min(100%,1080px);padding:12px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.brand{font-weight:1000;letter-spacing:2px;color:#ffcf54;text-shadow:0 2px 12px #f60;font-size:clamp(20px,4vw,30px)}.sub{font-size:10px;color:#aab8d5;letter-spacing:2px}.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}.name{font-weight:800;font-size:12px;margin-bottom:4px}.bar{height:13px;border:2px solid #c9d6f3;border-radius:9px;background:#1a2030;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#23d879,#b6ff62);transition:width .12s}.enemy .fill{background:linear-gradient(90deg,#ff4b3e,#ffb13b)}.ki{height:7px;margin-top:5px}.ki .fill{background:#42c9ff}.center{font-weight:1000;color:#ffda69;font-size:22px}.arena{position:relative;border:2px solid #536a9d;border-radius:14px;overflow:hidden;box-shadow:0 0 35px #1760aa66;background:#101b38}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;background:#050a16c9;display:grid;place-items:center;text-align:center;padding:18px}.panel{max-width:440px}.panel h1{font-size:clamp(28px,6vw,48px);color:#ffd05c;margin:0 0 8px;text-shadow:0 0 20px #f70}.panel p{color:#d2dcf4}.primary{background:linear-gradient(#ffbd36,#e45a16);color:#1b1020;border:0;padding:14px 28px;border-radius:12px;font-weight:1000;font-size:17px}.controls{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px}.group{display:flex;gap:7px}.btn{border:1px solid #748bb9;background:linear-gradient(#293d67,#111d39);color:white;border-radius:12px;padding:13px 15px;font-weight:850;font-size:14px;box-shadow:0 4px 0 #070d1d;touch-action:none;user-select:none;-webkit-user-select:none}.btn:active,.btn.active{transform:translateY(3px);box-shadow:0 1px 0 #070d1d;background:#4566a0}.hint{font-size:11px;color:#9eaccb;text-align:center;margin-top:9px}@media(max-width:600px){.wrap{padding:7px}.btn{padding:14px 10px;font-size:12px}.hud{gap:6px}.name{font-size:10px}.hint{font-size:9px}.controls{gap:5px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">SAIYAN ARENA</div><div class="sub">WARRIOR BATTLE · 1 VS 1</div></div><div class="sub">KI POWER</div></header>
+<section class="hud">
+ <div><div class="name">PLAYER 1 · KAI</div><div class="bar"><div id="hp1" class="fill"></div></div><div class="bar ki"><div id="ki1" class="fill" style="width:0%"></div></div></div>
+ <div class="center" id="timer">90</div>
+ <div class="enemy"><div class="name" style="text-align:right">CPU · RAZOR</div><div class="bar"><div id="hp2" class="fill"></div></div><div class="bar ki"><div id="ki2" class="fill" style="width:45%"></div></div></div>
+</section>
+<div class="arena"><canvas id="game" width="960" height="500" aria-label="Vechtarena"></canvas><div class="overlay" id="overlay"><div class="panel"><h1 id="headline">READY TO FIGHT?</h1><p id="message">Versla je tegenstander met stoten, trappen en een krachtige KI-aanval.</p><button class="primary" id="startBtn">START GEVECHT</button></div></div></div>
+<div class="controls"><div class="group"><button class="btn" data-key="left">◀</button><button class="btn" data-key="right">▶</button><button class="btn" data-key="jump">⬆</button></div><div class="group"><button class="btn" data-key="hit">STOOT</button><button class="btn" data-key="kick">TRAP</button><button class="btn" data-key="ki">KI BLAST</button></div></div>
+<div class="hint">Toetsenbord: A/D bewegen · W springen · J stoot · K trap · L KI-aanval</div>
+</main>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=500,FLOOR=410;
+let running=false,seconds=90,lastSecond=0,keys={},particles=[],shots=[],shake=0;
+const fighter=(x,color,face)=>({x,y:FLOOR,vx:0,vy:0,hp:100,ki:0,color,face,ground:true,attack:0,flash:0,walk:0,cooldown:0});
+let player=fighter(260,'#f49b20',1),cpu=fighter(700,'#b52e48',-1);cpu.ki=45;
+function reset(){player=fighter(260,'#f49b20',1);cpu=fighter(700,'#b52e48',-1);cpu.ki=45;seconds=90;particles=[];shots=[];running=true;lastSecond=performance.now();document.getElementById('overlay').style.display='none';}
+function drawFighter(a,isPlayer){ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.face,1);if(a.flash>0)ctx.globalAlpha=.55;
+ ctx.fillStyle='#02061188';ctx.beginPath();ctx.ellipse(0,0,43,9,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#eec09a';ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-47);ctx.lineTo(-16,-12);ctx.lineTo(-23,-4);ctx.moveTo(10,-47);ctx.lineTo(18,-15);ctx.lineTo(25,-4);ctx.stroke();
+ ctx.fillStyle=a.color;ctx.fillRect(-24,-96,48,53);
+ ctx.fillStyle='#f0c39b';ctx.beginPath();ctx.arc(0,-113,22,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=isPlayer?'#17151b':'#d7d9e8';ctx.beginPath();ctx.moveTo(-21,-119);ctx.lineTo(-29,-143);ctx.lineTo(-12,-132);ctx.lineTo(-8,-158);ctx.lineTo(4,-137);ctx.lineTo(19,-151);ctx.lineTo(17,-128);ctx.lineTo(26,-121);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#20202a';ctx.fillRect(7,-116,6,3);
+ ctx.strokeStyle='#f0c39b';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-18,-87);ctx.lineTo(-31,-66);ctx.lineTo(-39,-78);ctx.moveTo(18,-87);ctx.lineTo(29,-68);ctx.lineTo(39,-78);ctx.stroke();
+ if(a.attack>0){ctx.strokeStyle=a.attack>16?'#49d9ff':'#fff0a0';ctx.lineWidth=8;ctx.beginPath();ctx.arc(43,-82,28,-.9,.8);ctx.stroke();}
+ ctx.restore();}
+function burst(x,y,color,n=12){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*8,vy:(Math.random()-.7)*8,life:25,color});}
+function draw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#142d5c');g.addColorStop(.65,'#5279a4');g.addColorStop(1,'#e7a65d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#293f67';ctx.beginPath();ctx.moveTo(0,330);for(let x=0;x<=W;x+=100)ctx.lineTo(x,260+Math.sin(x*.025)*55);ctx.lineTo(W,410);ctx.lineTo(0,410);ctx.fill();
+ ctx.fillStyle='#d3a16a';ctx.fillRect(0,FLOOR,W,H-FLOOR);ctx.strokeStyle='#9b704d';ctx.lineWidth=3;for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,FLOOR);ctx.lineTo(x+35,H);ctx.stroke();}
+ drawFighter(player,true);drawFighter(cpu,false);
+ for(const q of shots){ctx.shadowBlur=22;ctx.shadowColor=q.color;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+ for(const z of particles){ctx.globalAlpha=Math.max(0,z.life/25);ctx.fillStyle=z.color;ctx.fillRect(z.x,z.y,5,5);ctx.globalAlpha=1;}
+}
+function hurt(a,n){a.hp=Math.max(0,a.hp-n);a.flash=8;burst(a.x-10,FLOOR-80,'#fff2a1',13);shake=5;}
+function attack(a,type){if(!running||a.cooldown>0)return;if(type==='ki'){if(a.ki<35)return;a.ki-=35;shots.push({x:a.x+a.face*35,y:FLOOR-85,vx:a.face*9,owner:a,r:15,color:'#48d8ff'});a.cooldown=25;a.attack=20;return;}
+ a.cooldown=type==='kick'?24:17;a.attack=14;const target=a===player?cpu:player;if(Math.abs(a.x-target.x)<112&&Math.abs(a.y-target.y)<75){hurt(target,type==='kick'?13:8);a.ki=Math.min(100,a.ki+12);}}
+function update(dt){if(!running)return;const s=Math.min(dt/16.67,2);for(const a of [player,cpu]){a.attack=Math.max(0,a.attack-s);a.flash=Math.max(0,a.flash-s);a.cooldown=Math.max(0,a.cooldown-s);a.walk+=Math.abs(a.vx)*.04*s;}
+ const dir=(keys.right?1:0)-(keys.left?1:0);player.vx=dir*4.3;player.x=Math.max(35,Math.min(925,player.x+player.vx*s));
+ if(keys.jump&&player.ground){player.vy=-13;player.ground=false;}player.y+=player.vy*s;player.vy+=.65*s;if(player.y>=FLOOR){player.y=FLOOR;player.vy=0;player.ground=true;}
+ player.face=cpu.x>player.x?1:-1;cpu.face=player.x>cpu.x?1:-1;
+ if(keys.hit)attack(player,'hit');if(keys.kick)attack(player,'kick');if(keys.ki){attack(player,'ki');keys.ki=false;}
+ const d=player.x-cpu.x;if(Math.abs(d)>92)cpu.x+=Math.sign(d)*1.8*s;else if(Math.random()<.035*s)attack(cpu,Math.random()<.6?'hit':'kick');if(cpu.ki>=35&&Math.abs(d)>200&&Math.random()<.008*s)attack(cpu,'ki');cpu.x=Math.max(35,Math.min(925,cpu.x));
+ for(let i=shots.length-1;i>=0;i--){const q=shots[i];q.x+=q.vx*s;const target=q.owner===player?cpu:player;if(Math.abs(q.x-target.x)<35&&Math.abs(q.y-(target.y-85))<65){hurt(target,22);burst(q.x,q.y,q.color,22);shots.splice(i,1);}else if(q.x<0||q.x>W)shots.splice(i,1);}
+ for(let i=particles.length-1;i>=0;i--){const z=particles[i];z.x+=z.vx*s;z.y+=z.vy*s;z.vy+=.2*s;z.life-=s;if(z.life<=0)particles.splice(i,1);}
+ player.ki=Math.min(100,player.ki+.035*s);cpu.ki=Math.min(100,cpu.ki+.025*s);
+ if(performance.now()-lastSecond>=1000){seconds--;lastSecond+=1000;}
+ if(player.hp<=0||cpu.hp<=0||seconds<=0){running=false;document.getElementById('overlay').style.display='grid';document.getElementById('headline').textContent=player.hp<=0?'DEFEAT!':cpu.hp<=0?'YOU WIN!':'TIME UP!';document.getElementById('message').textContent='Tik op opnieuw spelen voor een nieuw gevecht.';document.getElementById('startBtn').textContent='OPNIEUW SPELEN';}
+ document.getElementById('hp1').style.width=player.hp+'%';document.getElementById('hp2').style.width=cpu.hp+'%';document.getElementById('ki1').style.width=player.ki+'%';document.getElementById('ki2').style.width=cpu.ki+'%';document.getElementById('timer').textContent=seconds;
+}
+let previous=0;function loop(t){const dt=t-previous;previous=t;update(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+document.getElementById('startBtn').addEventListener('click',reset);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',ev=>{ev.preventDefault();keys[k]=true;b.classList.add('active');});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('active');});});
+const map={a:'left',d:'right',w:'jump',j:'hit',k:'kick',l:'ki'};document.addEventListener('keydown',ev=>{const k=map[ev.key.toLowerCase()];if(k){keys[k]=true;ev.preventDefault();}});document.addEventListener('keyup',ev=>{const k=map[ev.key.toLowerCase()];if(k)keys[k]=false;});
+draw();
+</script></body></html>
