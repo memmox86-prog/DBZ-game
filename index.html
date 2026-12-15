@@ -39,10 +39,13 @@ if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0
  // Buu's Fury sprite atlas: 8 frames per row; rows = down, right, left, up.
  const frame=a.moving?Math.floor(a.walk)%8:0;
  const attacking=a.attack>0&&punchReady;
- if(spriteReady){if(a.inv>0&&Math.floor(performance.now()/80)%2===0)ctx.globalAlpha=.45;
+ if(spriteReady){
+ // Houd Goku altijd volledig zichtbaar tijdens en na een aanval.
+ // Bij tijdelijke onkwetsbaarheid gebruiken we alleen een lichte aura, geen knipperende transparantie.
+ if(a.inv>0){ctx.shadowColor='#ffe58a';ctx.shadowBlur=7}
  if(attacking){const punchFrame=Math.min(2,Math.floor((.24-a.attack)/.08));ctx.drawImage(punchSheet,punchFrame*32,a.face*32,32,32,sx-16,sy-27,32,32)}
  else{ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32)}
- ctx.globalAlpha=1}
+ ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.globalAlpha=1}
  else{rect(sx-6,sy-8,12,16,'#ed7627');rect(sx-6,sy-20,12,12,'#17131d')}
 }
 function burst(a,b,color='#ffd45a',n=8){for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:rand(-60,60),vy:rand(-70,30),t:rand(.22,.45),max:.45,color})}
