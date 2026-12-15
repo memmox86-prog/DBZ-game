@@ -24,6 +24,8 @@ const c=document.getElementById('c'),ctx=c.getContext('2d');ctx.imageSmoothingEn
 const W=480,H=320,world={w:900,h:620},keys={};
 const sheet=new Image();sheet.src='goku-sprites.png';
 let spriteReady=false;sheet.onload=()=>spriteReady=true;
+const punchSheet=new Image();punchSheet.src='goku-punch.png';
+let punchReady=false;punchSheet.onload=()=>punchReady=true;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 let p,foes,kos,cam,parts,blasts,kiBursts,cd,kiCd,dashCd,last=0,gameOver=false;
 function reset(){p={x:450,y:310,hp:100,maxHp:100,xp:0,lv:1,speed:112,face:0,walk:0,moving:false,attack:0,inv:0,punch:0};foes=[];kos=0;cam={x:0,y:0};parts=[];blasts=[];kiBursts=[];cd=0;kiCd=0;dashCd=0;gameOver=false;for(let i=0;i<8;i++)spawn();document.getElementById('overlay').style.display='none';hud()}
@@ -36,24 +38,12 @@ function actor(a,hero){let sx=Math.round(a.x-cam.x),sy=Math.round(a.y-cam.y);
 if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0,Math.PI*2);ctx.fill();rect(sx-6,sy-7,12,14,'#a34b42');rect(sx-5,sy-18,10,10,'#d99b77');rect(sx-6,sy-21,12,5,'#342b30');rect(sx-9,sy-29,18,3,'#222');rect(sx-9,sy-29,18*(a.hp/a.maxHp),3,'#e64e54');if(a.flash>0){ctx.globalAlpha=.4;rect(sx-7,sy-19,14,25,'#fff');ctx.globalAlpha=1}return}
  // Buu's Fury sprite atlas: 8 frames per row; rows = down, right, left, up.
  const frame=a.moving?Math.floor(a.walk)%8:0;
- if(spriteReady){if(a.inv>0&&Math.floor(performance.now()/80)%2===0)ctx.globalAlpha=.45;ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32);ctx.globalAlpha=1}
+ const attacking=a.attack>0&&punchReady;
+ if(spriteReady){if(a.inv>0&&Math.floor(performance.now()/80)%2===0)ctx.globalAlpha=.45;
+ if(attacking){const punchFrame=Math.min(2,Math.floor((.24-a.attack)/.08));ctx.drawImage(punchSheet,punchFrame*32,a.face*32,32,32,sx-16,sy-27,32,32)}
+ else{ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32)}
+ ctx.globalAlpha=1}
  else{rect(sx-6,sy-8,12,16,'#ed7627');rect(sx-6,sy-20,12,12,'#17131d')}
- if(a.attack>0){
- // Duidelijke vuistslag: uitgestrekte oranje mouw, huidkleurige vuist en impactstrepen.
- const dirs=[[0,1],[1,0],[-1,0],[0,-1]],d=dirs[a.face];
- const extension=18+(1-a.attack/.24)*8;
- const shoulderX=d[0]===0?0:d[0]*3, shoulderY=d[1]===0?-5:d[1]*2;
- const fistX=d[0]*extension, fistY=d[1]*extension-5;
- ctx.save();ctx.translate(sx,sy);
- ctx.lineCap='round';ctx.lineJoin='round';
- ctx.strokeStyle='#8e351e';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(shoulderX,shoulderY);ctx.lineTo(fistX,fistY);ctx.stroke();
- ctx.strokeStyle='#ef762d';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(shoulderX,shoulderY);ctx.lineTo(fistX,fistY);ctx.stroke();
- ctx.fillStyle='#f2b18b';ctx.strokeStyle='#743d32';ctx.lineWidth=2;
- ctx.beginPath();ctx.ellipse(fistX+d[0]*4,fistY+d[1]*4,7,6,Math.atan2(d[1],d[0]),0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.strokeStyle='#fff0a8';ctx.lineWidth=2;
- for(let j=0;j<3;j++){const back=12+j*5;ctx.beginPath();ctx.moveTo(fistX-d[0]*back-d[1]*7,fistY-d[1]*back+d[0]*7);ctx.lineTo(fistX-d[0]*(back+7)-d[1]*11,fistY-d[1]*(back+7)+d[0]*11);ctx.stroke()}
- ctx.restore();
- }
 }
 function burst(a,b,color='#ffd45a',n=8){for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:rand(-60,60),vy:rand(-70,30),t:rand(.22,.45),max:.45,color})}
 function hud(){document.getElementById('hp').textContent='HP '+Math.ceil(p.hp)+'/'+p.maxHp;document.getElementById('hpFill').style.width=(100*p.hp/p.maxHp)+'%';document.getElementById('xp').textContent='XP '+p.xp+'/'+(p.lv*50);document.getElementById('xpFill').style.width=(100*p.xp/(p.lv*50))+'%';document.getElementById('lv').textContent=p.lv;document.getElementById('ko').textContent=kos}
