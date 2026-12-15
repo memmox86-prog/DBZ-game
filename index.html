@@ -44,7 +44,8 @@ if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0
  if(attacking){
    // Direction-specific, clearly extended original Buu's Fury punch pose.
    const punchFrames=[0,2,0,1];
-   const punchFrame=punchFrames[a.face]??0;
+   const phase=Math.max(0,Math.min(2,Math.floor(((.48-a.attack)/.16))));
+   const punchFrame=phase;
    ctx.drawImage(punchSheet,punchFrame*32,a.face*32,32,32,sx-24,sy-39,48,48);
  }else{
    ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32);
