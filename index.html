@@ -40,11 +40,14 @@ if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0
  const frame=a.moving?Math.floor(a.walk)%8:0;
  const attacking=a.attack>0&&punchReady;
  if(spriteReady){
- // Houd Goku altijd volledig zichtbaar tijdens en na een aanval.
- // Bij tijdelijke onkwetsbaarheid gebruiken we alleen een lichte aura, geen knipperende transparantie.
+ // Teken de normale Goku altijd eerst. De aanvalspose komt daar bovenop,
+ // zodat een ontbrekend/doorzichtig aanvalframe Goku nooit laat verdwijnen.
  if(a.inv>0){ctx.shadowColor='#ffe58a';ctx.shadowBlur=7}
- if(attacking){const punchFrame=Math.min(2,Math.floor((.24-a.attack)/.08));ctx.drawImage(punchSheet,punchFrame*32,a.face*32,32,32,sx-16,sy-27,32,32)}
- else{ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32)}
+ ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32);
+ if(attacking&&punchReady){
+   const punchFrame=Math.min(2,Math.floor((.24-a.attack)/.08));
+   ctx.drawImage(punchSheet,punchFrame*32,a.face*32,32,32,sx-16,sy-27,32,32);
+ }
  ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.globalAlpha=1}
  else{rect(sx-6,sy-8,12,16,'#ed7627');rect(sx-6,sy-20,12,12,'#17131d')}
 }
