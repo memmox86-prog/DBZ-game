@@ -24,7 +24,7 @@ const c=document.getElementById('c'),ctx=c.getContext('2d');ctx.imageSmoothingEn
 const W=480,H=320,world={w:900,h:620},keys={};
 const sheet=new Image();sheet.src='goku-sprites.png';
 let spriteReady=false;sheet.onload=()=>spriteReady=true;
-const punchSheet=new Image();punchSheet.src='goku-punch.png';
+const punchSheet=new Image();punchSheet.src='goku-punch-user.png';
 let punchReady=false;punchSheet.onload=()=>punchReady=true;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 let p,foes,kos,cam,parts,blasts,kiBursts,cd,kiCd,dashCd,last=0,gameOver=false;
@@ -43,23 +43,11 @@ if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0
    ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32);
    ctx.shadowBlur=0;ctx.shadowColor='transparent';
    const punchTime=a.punchTimer||0;
-   if(punchTime>0){
-     if(punchSheet.complete && punchSheet.naturalWidth===96 && punchSheet.naturalHeight===128){
-       const cellW=32,cellH=32;
-       const elapsed=.54-punchTime;
-       // The middle cell is the wind-up; the first and last cells show the extended strike.
-       const phase=elapsed<.10?1:(elapsed<.40?0:2);
-       // Atlas rows: front, left, right, back. Player facing uses right before left.
-       const rowForFace=[0,2,1,3][a.face]??0;
-       const offsets=[[0,5],[10,0],[-10,0],[0,-9]];
-       const [ox,oy]=offsets[a.face]||[0,0];
-       // Draw the original punch frame larger and in front of Goku so the pose is unmistakable.
-       ctx.drawImage(punchSheet,phase*cellW,rowForFace*cellH,cellW,cellH,sx-32+ox,sy-48+oy,64,64);
-     }else{
-       const offsets=[[0,9],[12,0],[-12,0],[0,-10]];
-       const [ox,oy]=offsets[a.face]||[0,0];
-       ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-28+ox,sy-43+oy,56,56);
-     }
+   if(punchTime>0 && punchReady){
+     // Uploaded 8-column x 4-row Buu's Fury punch sheet, 32x32 per frame.
+     const punchFrame=Math.min(7,Math.floor((.64-punchTime)/.08));
+     const rowForFace=[0,2,1,3][a.face]??0;
+     ctx.drawImage(punchSheet,punchFrame*32,rowForFace*32,32,32,sx-16,sy-27,32,32);
    }
    ctx.globalAlpha=1;
  }
@@ -68,7 +56,7 @@ if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0
 function burst(a,b,color='#ffd45a',n=8){for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:rand(-60,60),vy:rand(-70,30),t:rand(.22,.45),max:.45,color})}
 function hud(){document.getElementById('hp').textContent='HP '+Math.ceil(p.hp)+'/'+p.maxHp;document.getElementById('hpFill').style.width=(100*p.hp/p.maxHp)+'%';document.getElementById('xp').textContent='XP '+p.xp+'/'+(p.lv*50);document.getElementById('xpFill').style.width=(100*p.xp/(p.lv*50))+'%';document.getElementById('lv').textContent=p.lv;document.getElementById('ko').textContent=kos}
 function levelUp(){while(p.xp>=p.lv*50){p.xp-=p.lv*50;p.lv++;p.maxHp+=10;p.hp=Math.min(p.maxHp,p.hp+20);p.speed+=3;burst(p.x,p.y,'#ffe36b',22)}}
-function attack(){if(gameOver||cd>0)return;p.attack=.54;p.punch=.54;p.punchTimer=.54;cd=.58;let dir=[[0,1],[1,0],[-1,0],[0,-1]][p.face];for(let e of foes){let dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);let forward=(dx*dir[0]+dy*dir[1]);let side=Math.abs(dx*dir[1]-dy*dir[0]);if(dist<48&&forward>-8&&side<31){e.hp-=25+(p.lv-1)*3;e.flash=.12;burst(e.x,e.y);if(e.hp<=0){kos++;p.xp+=22;burst(e.x,e.y,'#ffb347',14)}}}foes=foes.filter(e=>e.hp>0);while(foes.length<Math.min(10,6+p.lv))spawn();levelUp();hud()}
+function attack(){if(gameOver||cd>0)return;p.attack=.64;p.punch=.64;p.punchTimer=.64;cd=.68;let dir=[[0,1],[1,0],[-1,0],[0,-1]][p.face];for(let e of foes){let dx=e.x-p.x,dy=e.y-p.y,dist=Math.hypot(dx,dy);let forward=(dx*dir[0]+dy*dir[1]);let side=Math.abs(dx*dir[1]-dy*dir[0]);if(dist<48&&forward>-8&&side<31){e.hp-=25+(p.lv-1)*3;e.flash=.12;burst(e.x,e.y);if(e.hp<=0){kos++;p.xp+=22;burst(e.x,e.y,'#ffb347',14)}}}foes=foes.filter(e=>e.hp>0);while(foes.length<Math.min(10,6+p.lv))spawn();levelUp();hud()}
 function kiBlast(){if(gameOver||kiCd>0)return;kiCd=.38;const d=[[0,1],[1,0],[-1,0],[0,-1]][p.face];const bx=p.x+d[0]*25,by=p.y+d[1]*25;p.kiFlash=.24;blasts.push({x:bx,y:by,vx:d[0]*285,vy:d[1]*285,life:2.1,dir:d,phase:0});burst(bx,by,'#8bdcff',18);burst(bx,by,'#ffffff',9);}
 function endGame(){gameOver=true;document.getElementById('endTitle').textContent='KNOCKED OUT';document.getElementById('endText').textContent='Goku is verslagen. Je bereikte level '+p.lv+' en versloeg '+kos+' vijanden.';document.getElementById('overlay').style.display='grid'}
 function update(dt){if(gameOver)return;cd=Math.max(0,cd-dt);kiCd=Math.max(0,kiCd-dt);dashCd=Math.max(0,dashCd-dt);p.attack=Math.max(0,p.attack-dt);p.punch=Math.max(0,p.punch-dt);p.punchTimer=Math.max(0,(p.punchTimer||0)-dt);p.kiFlash=Math.max(0,(p.kiFlash||0)-dt);p.inv=Math.max(0,p.inv-dt);
