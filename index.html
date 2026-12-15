@@ -55,12 +55,6 @@ if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0
      ctx.save();ctx.imageSmoothingEnabled=false;
      ctx.drawImage(punchSheet,punchFrame*32,rowForFace*32,32,32,sx-16,sy-27,32,32);
      ctx.restore();
-   } else {
-     const armX=sx+([0,1,-1,0][a.face])*18;
-     const armY=sy-8+([1,0,0,-1][a.face])*8;
-     ctx.save();ctx.lineCap='round';ctx.strokeStyle='#f2a36f';ctx.lineWidth=7;
-     ctx.beginPath();ctx.moveTo(sx,sy-8);ctx.lineTo(armX,armY);ctx.stroke();
-     ctx.fillStyle='#ffcf35';ctx.fillRect(armX-4,armY-4,9,9);ctx.restore();
    }
  }
  ctx.globalAlpha=1;
