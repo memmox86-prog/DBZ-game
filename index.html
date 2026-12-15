@@ -36,22 +36,34 @@ ctx.beginPath();ctx.moveTo(-20-cam.x,120-cam.y);ctx.bezierCurveTo(150-cam.x,80-c
 function tree(wx,wy){let a=wx-cam.x,b=wy-cam.y;if(a<-30||a>510||b<-40||b>350)return;ctx.fillStyle='#17291d66';ctx.beginPath();ctx.ellipse(a,b+13,15,5,0,0,Math.PI*2);ctx.fill();rect(a-4,b-1,8,17,'#68472d');rect(a-14,b-20,28,22,'#245a37');rect(a-8,b-29,16,12,'#397b45');rect(a-9,b-18,7,5,'#70a956')}
 function actor(a,hero){let sx=Math.round(a.x-cam.x),sy=Math.round(a.y-cam.y);
 if(!hero){ctx.fillStyle='#16231b88';ctx.beginPath();ctx.ellipse(sx,sy+7,10,4,0,0,Math.PI*2);ctx.fill();rect(sx-6,sy-7,12,14,'#a34b42');rect(sx-5,sy-18,10,10,'#d99b77');rect(sx-6,sy-21,12,5,'#342b30');rect(sx-9,sy-29,18,3,'#222');rect(sx-9,sy-29,18*(a.hp/a.maxHp),3,'#e64e54');if(a.flash>0){ctx.globalAlpha=.4;rect(sx-7,sy-19,14,25,'#fff');ctx.globalAlpha=1}return}
- // Draw Goku's normal sprite, then a clearly visible original Buu's Fury punch pose.
+ // Draw the base character independently from the punch animation.
  const frame=a.moving?Math.floor(a.walk)%8:0;
  if(spriteReady){
    if(a.inv>0){ctx.shadowColor='#ffe58a';ctx.shadowBlur=7}
    ctx.drawImage(sheet,frame*32,a.face*32,32,32,sx-16,sy-27,32,32);
    ctx.shadowBlur=0;ctx.shadowColor='transparent';
-   const punchTime=a.punchTimer||0;
-   if(punchTime>0 && punchReady){
-     // Uploaded 8-column x 4-row Buu's Fury punch sheet, 32x32 per frame.
-     const punchFrame=Math.min(7,Math.floor((.64-punchTime)/.08));
-     const rowForFace=[0,2,1,3][a.face]??0;
-     ctx.drawImage(punchSheet,punchFrame*32,rowForFace*32,32,32,sx-16,sy-27,32,32);
-   }
-   ctx.globalAlpha=1;
+ } else {
+   rect(sx-6,sy-8,12,16,'#ed7627');rect(sx-6,sy-20,12,12,'#17131d');
  }
- else{rect(sx-6,sy-8,12,16,'#ed7627');rect(sx-6,sy-20,12,12,'#17131d')}
+ // Punch pose is a separate top layer; it never depends on the idle sprite.
+ const punchTime=a.punchTimer||0;
+ if(hero && punchTime>0){
+   const elapsed=.64-punchTime;
+   const punchFrame=Math.min(7,1+Math.floor(elapsed/.075));
+   const rowForFace=[0,2,1,3][a.face]??0;
+   if(punchReady && punchSheet.naturalWidth>=256 && punchSheet.naturalHeight>=128){
+     ctx.save();ctx.imageSmoothingEnabled=false;
+     ctx.drawImage(punchSheet,punchFrame*32,rowForFace*32,32,32,sx-16,sy-27,32,32);
+     ctx.restore();
+   } else {
+     const armX=sx+([0,1,-1,0][a.face])*18;
+     const armY=sy-8+([1,0,0,-1][a.face])*8;
+     ctx.save();ctx.lineCap='round';ctx.strokeStyle='#f2a36f';ctx.lineWidth=7;
+     ctx.beginPath();ctx.moveTo(sx,sy-8);ctx.lineTo(armX,armY);ctx.stroke();
+     ctx.fillStyle='#ffcf35';ctx.fillRect(armX-4,armY-4,9,9);ctx.restore();
+   }
+ }
+ ctx.globalAlpha=1;
 }
 function burst(a,b,color='#ffd45a',n=8){for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:rand(-60,60),vy:rand(-70,30),t:rand(.22,.45),max:.45,color})}
 function hud(){document.getElementById('hp').textContent='HP '+Math.ceil(p.hp)+'/'+p.maxHp;document.getElementById('hpFill').style.width=(100*p.hp/p.maxHp)+'%';document.getElementById('xp').textContent='XP '+p.xp+'/'+(p.lv*50);document.getElementById('xpFill').style.width=(100*p.xp/(p.lv*50))+'%';document.getElementById('lv').textContent=p.lv;document.getElementById('ko').textContent=kos}
