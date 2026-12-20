@@ -63,7 +63,7 @@ function drawGoku(x,y){ctx.save();if(transformLevel>0){const power=transformLeve
  if(transformLevel===3){ctx.save();ctx.strokeStyle='#c99718';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-7,-12);ctx.quadraticCurveTo(-22,12,-17,42);ctx.moveTo(2,-13);ctx.quadraticCurveTo(20,12,18,43);ctx.moveTo(7,-10);ctx.quadraticCurveTo(28,15,25,48);ctx.stroke();ctx.strokeStyle='#ffd52b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-7,-12);ctx.quadraticCurveTo(-22,12,-17,42);ctx.moveTo(2,-13);ctx.quadraticCurveTo(20,12,18,43);ctx.moveTo(7,-10);ctx.quadraticCurveTo(28,15,25,48);ctx.stroke();ctx.restore()}
  // Verbeterde compacte 2D Goku-sprite: dezelfde schaal en gameplay-hitbox.
  const running=hero.onGround&&Math.abs(hero.vx)>0&&!charging&&!beamCharging;
- const phase=frame*11,flying=hero.hover>0,legSwing=running?Math.sin(phase)*12:flying?Math.sin(frame*8)*5:0,armSwing=running?Math.sin(phase+Math.PI)*8:flying?Math.sin(frame*8+Math.PI)*5:0;
+ const phase=frame*11,inFlight=hero.hover>0,legSwing=running?Math.sin(phase)*12:inFlight?Math.sin(frame*8)*5:0,armSwing=running?Math.sin(phase+Math.PI)*8:inFlight?Math.sin(frame*8+Math.PI)*5:0;
  // benen: oranje gi-broek met blauwe laarzen
  ctx.lineCap='round';ctx.lineJoin='round';
  ctx.strokeStyle='#172033';ctx.lineWidth=9;
