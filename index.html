@@ -13,38 +13,39 @@ body{display:flex;justify-content:center;padding:14px}.game{width:min(920px,100%
 </style>
 </head>
 <body><main class="game">
-<header><h1>GOKU — PLATFORM</h1><span>LEVEL 1 · WESTERN PLAINS</span></header>
+<header><h1>GOKU — PLATFORM</h1><span>LEVEL 1 · WESTERN PLAINS · GROTE VLAKTE</span></header>
 <div class="stage"><canvas id="game" width="800" height="450" aria-label="Goku platformspel"></canvas><div class="hud" id="hud">LEVEL 1 · LOOP NAAR RECHTS</div></div>
-<p class="help">PC: A/D of ←/→ = lopen · Spatie / W / ↑ = springen · Druk tijdens je sprong nogmaals op springen om te vliegen/zweven. Laat los en druk opnieuw om de tweede sprong te gebruiken. Telefoon: gebruik de knoppen hieronder.</p>
+<p class="help">PC: A/D of ←/→ = lopen · Spatie / W / ↑ = springen · Druk tijdens je sprong nogmaals op springen om te vliegen. Houd ↑/W vast om omhoog te vliegen en ↓/S om omlaag te vliegen. Laat los en druk opnieuw om de tweede sprong te gebruiken. Telefoon: gebruik de knoppen hieronder.</p>
 <div class="controls">
-<div class="pad"><button class="btn" data-key="left">◀</button><button class="btn" data-key="right">▶</button></div>
+<div class="pad"><button class="btn" data-key="left">◀</button><button class="btn" data-key="right">▶</button><button class="btn" data-key="up">▲</button><button class="btn" data-key="down">▼</button></div>
 <div class="actions"><button class="btn jump" data-key="jump">SPRING</button><button class="btn" id="restart">OPNIEUW</button></div>
 </div>
 </main>
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),hud=document.getElementById('hud');
-const W=800,H=450,worldW=2600,ground=382;
-const keys={left:false,right:false,jump:false};
+const W=800,H=450,worldW=4200,ground=382;
+const keys={left:false,right:false,up:false,down:false,jump:false};
 let hero,camera,frame,won;
-const platforms=[{x:0,y:ground,w:worldW,h:90},{x:360,y:310,w:150,h:18},{x:650,y:265,w:160,h:18},{x:1010,y:320,w:180,h:18},{x:1390,y:275,w:170,h:18},{x:1770,y:315,w:190,h:18},{x:2150,y:270,w:180,h:18}];
-function reset(){hero={x:70,y:ground-58,vx:0,vy:0,w:34,h:58,face:1,onGround:true,jumps:0,hover:0};camera=0;frame=0;won=false;hud.textContent='LEVEL 1 · LOOP NAAR RECHTS'}
+const platforms=[{x:0,y:ground,w:worldW,h:90},{x:380,y:310,w:190,h:18},{x:760,y:260,w:190,h:18},{x:1120,y:320,w:210,h:18},{x:1510,y:265,w:190,h:18},{x:1900,y:310,w:220,h:18},{x:2320,y:250,w:200,h:18},{x:2700,y:305,w:220,h:18},{x:3100,y:255,w:200,h:18},{x:3500,y:300,w:230,h:18},{x:3900,y:245,w:190,h:18}];
+function reset(){hero={x:70,y:ground-44,vx:0,vy:0,w:26,h:44,face:1,onGround:true,jumps:0,hover:0};camera=0;frame=0;won=false;hud.textContent='LEVEL 1 · LOOP NAAR RECHTS'}
 function jump(){if(won)return;if(hero.jumps===0){hero.vy=-570;hero.jumps=1;hero.onGround=false}else if(hero.jumps===1){hero.jumps=2;hero.hover=1.15;hero.vy=-250}}
 function update(dt){frame+=dt;const speed=245;hero.vx=(keys.right?1:0)-(keys.left?1:0);if(hero.vx)hero.face=Math.sign(hero.vx);hero.x+=hero.vx*speed*dt;
-if(hero.hover>0){hero.hover-=dt;hero.vy=Math.max(hero.vy,-115);hero.vy+=250*dt}else hero.vy+=1450*dt;
+if(hero.hover>0){hero.hover-=dt;if(keys.up)hero.vy=-210;else if(keys.down)hero.vy=210;else{hero.vy=Math.max(hero.vy,-90);hero.vy=Math.min(hero.vy,90);hero.vy*=.94}}else hero.vy+=1450*dt;
+hero.y=Math.max(18,hero.y);
 const oldBottom=hero.y+hero.h;hero.y+=hero.vy*dt;hero.onGround=false;
 for(const p of platforms){if(hero.vx||true){if(hero.x+hero.w>p.x&&hero.x<p.x+p.w&&oldBottom<=p.y+5&&hero.y+hero.h>=p.y&&hero.vy>=0){hero.y=p.y-hero.h;hero.vy=0;hero.onGround=true;hero.jumps=0;hero.hover=0}}}
 hero.x=Math.max(0,Math.min(worldW-hero.w,hero.x));if(hero.y>H+200)reset();
-camera=Math.max(0,Math.min(worldW-W,hero.x-W*.36));if(hero.x>worldW-115){won=true;hud.textContent='LEVEL 1 VOLTOOID!';}else if(hero.hover>0)hud.textContent='DUBBELSPRONG · VLIEGEN';else if(hero.jumps===1)hud.textContent='SPRONG · NOG EEN KEER DRUKKEN OM TE VLIEGEN';else hud.textContent='LEVEL 1 · LOOP NAAR RECHTS'}
+camera=Math.max(0,Math.min(worldW-W,hero.x-W*.36));if(hero.x>worldW-115){won=true;hud.textContent='LEVEL 1 VOLTOOID!';}else if(hero.hover>0)hud.textContent=keys.up?'VLIEGEN · OMHOOG':keys.down?'VLIEGEN · OMLAAG':'VLIEGEN · HOUD JE HOOGTE';else if(hero.jumps===1)hud.textContent='SPRONG · NOG EEN KEER DRUKKEN OM TE VLIEGEN';else hud.textContent='LEVEL 1 · LOOP NAAR RECHTS'}
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function draw(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#69b9e8');sky.addColorStop(1,'#d7efff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.save();ctx.translate(-camera*.35,0);for(let i=0;i<8;i++){const x=i*390+80;ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(x,95+(i%3)*22,24,0,Math.PI*2);ctx.arc(x+25,95+(i%3)*22,30,0,Math.PI*2);ctx.arc(x+55,95+(i%3)*22,20,0,Math.PI*2);ctx.fill()}ctx.restore();
+ctx.save();ctx.translate(-camera*.35,0);for(let i=0;i<13;i++){const x=i*390+80;ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(x,95+(i%3)*22,24,0,Math.PI*2);ctx.arc(x+25,95+(i%3)*22,30,0,Math.PI*2);ctx.arc(x+55,95+(i%3)*22,20,0,Math.PI*2);ctx.fill()}ctx.restore();
 ctx.save();ctx.translate(-camera,0);for(let i=0;i<worldW;i+=150){rect(i,ground-9,150,9,'#469b4c');rect(i,ground,150,68,'#805a39');rect(i,ground+7,150,5,'#a8794b')}
 for(const p of platforms.slice(1)){rect(p.x,p.y,p.w,p.h,'#805a39');rect(p.x,p.y,p.w,6,'#56ad56');rect(p.x+8,p.y+6,p.w-16,3,'#a8794b')}
-for(let x=180;x<worldW-100;x+=310){rect(x,ground-45,12,36,'#75502e');rect(x-18,ground-78,48,42,'#267b48');rect(x-9,ground-98,31,34,'#329b55')}
+for(let x=180;x<worldW-100;x+=310){rect(x,ground-55,16,46,'#75502e');rect(x-25,ground-98,66,54,'#267b48');rect(x-13,ground-124,44,42,'#329b55')}
 drawGoku(hero.x,hero.y);rect(worldW-80,ground-100,8,100,'#f8f1db');rect(worldW-72,ground-100,55,30,'#d64c43');ctx.restore();
 if(won){ctx.fillStyle='#071525bb';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillText('LEVEL 1 VOLTOOID!',W/2,H/2);ctx.font='16px system-ui';ctx.fillText('Druk op OPNIEUW om nog eens te spelen',W/2,H/2+34)}}
-function drawGoku(x,y){ctx.save();ctx.translate(x+17,y+27);ctx.scale(hero.face,1);const bob=hero.onGround&&Math.abs(hero.vx)>0?Math.sin(frame*14)*2:0;ctx.translate(0,bob);
+function drawGoku(x,y){ctx.save();ctx.translate(x+13,y+22);ctx.scale(hero.face*.72,.72);const bob=hero.onGround&&Math.abs(hero.vx)>0?Math.sin(frame*14)*2:0;ctx.translate(0,bob);
  // eenvoudige stickman met herkenbaar stekelig Goku-haar
  ctx.strokeStyle='#172033';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(0,25);ctx.moveTo(0,8);ctx.lineTo(-12,17);ctx.moveTo(0,8);ctx.lineTo(12,16);ctx.moveTo(0,25);ctx.lineTo(-9,43);ctx.moveTo(0,25);ctx.lineTo(10,43);ctx.stroke();
  ctx.fillStyle='#f1b58b';ctx.beginPath();ctx.arc(0,-7,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#172033';ctx.lineWidth=2;ctx.stroke();
@@ -53,10 +54,10 @@ function drawGoku(x,y){ctx.save();ctx.translate(x+17,y+27);ctx.scale(hero.face,1
  // blauwe riem en oranje gi-accent
  ctx.strokeStyle='#2778d0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-5,17);ctx.lineTo(6,17);ctx.stroke();ctx.restore()}
 function loop(t){const dt=Math.min(.033,(t-(loop.last||t))/1000);loop.last=t;update(dt);draw();requestAnimationFrame(loop)}
-function keydown(e){let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','arrowdown'].includes(k))e.preventDefault();if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if((k===' '||k==='w'||k==='arrowup')&&!e.repeat)jump()}
-function keyup(e){let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false}
-window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',()=>{keys.left=keys.right=false});
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.classList.add('down');if(k==='jump'){if(!b._held)jump();b._held=true}else keys[k]=true};const up=e=>{e.preventDefault();b.classList.remove('down');b._held=false;if(k!=='jump')keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
+function keydown(e){let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','arrowdown'].includes(k))e.preventDefault();if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='arrowdown'||k==='s'){if(hero.hover>0)keys.down=true}else if((k===' '||k==='w'||k==='arrowup')&&!e.repeat){if(hero.hover>0)keys.up=true;else jump()}}
+function keyup(e){let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false;if(k==='arrowup'||k==='w')keys.up=false;if(k==='arrowdown'||k==='s')keys.down=false}
+window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',()=>{keys.left=keys.right=keys.up=keys.down=false});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.classList.add('down');if(k==='jump'){if(!b._held)jump();b._held=true}else if(k==='up'){if(hero.hover>0)keys.up=true;else if(!b._held)jump();b._held=true}else keys[k]=true};const up=e=>{e.preventDefault();b.classList.remove('down');b._held=false;if(k!=='jump'&&k!=='up')keys[k]=false;if(k==='up')keys.up=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 document.getElementById('restart').addEventListener('click',reset);reset();requestAnimationFrame(loop);
 })();
 </script></body></html>
