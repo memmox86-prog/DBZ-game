@@ -151,7 +151,7 @@ function fadeBeamFireAudio(){
   const startVolume=beamFireAudio.volume;
   const startedAt=Date.now();
   beamFireFadeTimer=setInterval(()=>{
-    const progress=Math.min(1,(Date.now()-startedAt)/350);
+    const progress=Math.min(1,(Date.now()-startedAt)/2000);
     beamFireAudio.volume=startVolume*(1-progress);
     if(progress>=1){
       clearInterval(beamFireFadeTimer);beamFireFadeTimer=null;
